@@ -1,0 +1,109 @@
+{% extends 'core/base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="admin-dash">
+  <div class="dash-header">
+    <h1>🛡️ Admin Dashboard</h1>
+    <p>Manage complaints, track resolutions, and monitor campus wellbeing.</p>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    <div class="stat-card total"><div class="sc-num">{{ stats.total }}</div><div class="sc-label">Total Complaints</div></div>
+    <div class="stat-card pending"><div class="sc-num">{{ stats.pending }}</div><div class="sc-label">Pending</div></div>
+    <div class="stat-card reviewing"><div class="sc-num">{{ stats.reviewing }}</div><div class="sc-label">Under Review</div></div>
+    <div class="stat-card progress"><div class="sc-num">{{ stats.in_progress }}</div><div class="sc-label">In Progress</div></div>
+    <div class="stat-card resolved"><div class="sc-num">{{ stats.resolved }}</div><div class="sc-label">Resolved</div></div>
+  </div>
+
+  <!-- Complaints Table -->
+  <div class="dash-card">
+    <div class="dash-card-header">
+      <h2>📋 Recent Complaints</h2>
+      <div class="dash-filters">
+        <input type="text" id="searchInput" class="form-input" placeholder="Search complaints..." onkeyup="filterTable()">
+        <select id="statusFilter" class="form-input" onchange="filterTable()">
+          <option value="">All Status</option>
+          <option value="pending">Pending</option>
+          <option value="reviewing">Reviewing</option>
+          <option value="in_progress">In Progress</option>
+          <option value="resolved">Resolved</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-wrapper">
+      <table class="data-table" id="complaintsTable">
+        <thead>
+          <tr>
+            <th>Ticket ID</th>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in complaints %}
+          <tr data-status="{{ c.status }}">
+            <td><span class="ticket-mini">{{ c.ticket_id }}</span></td>
+            <td>{{ c.title|truncatechars:40 }}</td>
+            <td>{{ c.get_category_display }}</td>
+            <td><span class="priority-badge priority-{{ c.priority }}">{{ c.get_priority_display }}</span></td>
+            <td><span class="status-badge status-{{ c.status }}">{{ c.get_status_display }}</span></td>
+            <td>{{ c.created_at|date:"M d, Y" }}</td>
+            <td><a href="{% url 'complaint_detail' c.ticket_id %}" class="btn-table">View →</a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="empty-row">No complaints submitted yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Recent Feedback -->
+  <div class="dash-card">
+    <div class="dash-card-header">
+      <h2>💬 Recent Feedback</h2>
+    </div>
+    <div class="feedback-list">
+      {% for fb in feedbacks %}
+      <div class="fb-row">
+        <div class="fb-info">
+          <span class="fb-type">{{ fb.get_feedback_type_display }}</span>
+          <strong>{{ fb.subject }}</strong>
+          <p>{{ fb.message|truncatewords:15 }}</p>
+        </div>
+        <div class="fb-right">
+          {% if fb.rating %}
+          <div class="fb-stars">{{ fb.stars }}</div>
+          {% endif %}
+          <span class="fb-date">{{ fb.created_at|date:"M d" }}</span>
+        </div>
+      </div>
+      {% empty %}
+      <p class="empty-msg">No feedback yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function filterTable() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const status = document.getElementById('statusFilter').value;
+  document.querySelectorAll('#complaintsTable tbody tr').forEach(row => {
+    const text = row.textContent.toLowerCase();
+    const rowStatus = row.dataset.status;
+    const matchText = text.includes(search);
+    const matchStatus = !status || rowStatus === status;
+    row.style.display = matchText && matchStatus ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% load static %}
+<!-- ─── StudentVoice FAQ Chatbot Widget ─── -->
+<link rel="stylesheet" href="{% static 'chatbot/css/chatbot.css' %}">
+
+<!-- Widget HTML -->
+<div id="sv-chat-widget">
+  <button id="sv-chat-toggle" onclick="svChatToggle()" aria-label="Open StudentVoice Assistant">
+
+    <!-- Headset-in-speech-bubble icon (matches reference image) -->
+    <svg class="icon-chat" width="34" height="34" viewBox="0 0 100 115" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Speech bubble body -->
+      <rect x="4" y="4" width="92" height="78" rx="14" fill="white"/>
+      <!-- Bubble tail (bottom center) -->
+      <polygon points="34,82 50,102 66,82" fill="white"/>
+      <!-- Headphone arc / band -->
+      <path d="M22 46 C22 25 36 14 50 14 C64 14 78 25 78 46" stroke="#1a56db" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <!-- Left ear cup -->
+      <rect x="14" y="43" width="12" height="20" rx="6" fill="#1a56db"/>
+      <!-- Right ear cup -->
+      <rect x="74" y="43" width="12" height="20" rx="6" fill="#1a56db"/>
+      <!-- Mic arm -->
+      <path d="M86 55 Q94 68 86 78" stroke="#1a56db" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <!-- Mic tip -->
+      <rect x="82" y="76" width="10" height="7" rx="3.5" fill="#1a56db"/>
+      <!-- Three dots -->
+      <circle cx="36" cy="70" r="4.5" fill="#1a56db"/>
+      <circle cx="50" cy="70" r="4.5" fill="#1a56db"/>
+      <circle cx="64" cy="70" r="4.5" fill="#1a56db"/>
+    </svg>
+
+    <!-- Close icon -->
+    <svg class="icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M18 6L6 18M6 6l12 12" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <span id="sv-chat-badge">1</span>
+  </button>
+
+  <div id="sv-chat-panel" role="dialog" aria-label="StudentVoice Assistant">
+    <!-- Header -->
+    <div id="sv-chat-header">
+      <!-- Mini robot icon in header -->
+      <div class="sv-avatar">
+        <svg width="24" height="24" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 10C4 6.686 6.686 4 10 4h44c3.314 0 6 2.686 6 6v30c0 3.314-2.686 6-6 6H36l-8 10-8-10H10c-3.314 0-6-2.686-6-6V10z" fill="white" fill-opacity="0.18"/>
+          <rect x="18" y="10" width="28" height="22" rx="7" fill="white"/>
+          <rect x="13" y="16" width="5" height="8" rx="2.5" fill="white"/>
+          <rect x="46" y="16" width="5" height="8" rx="2.5" fill="white"/>
+          <rect x="31" y="4" width="2" height="6" rx="1" fill="white"/>
+          <circle cx="32" cy="4" r="2.5" fill="white"/>
+          <circle cx="25" cy="20" r="4" fill="rgba(255,255,255,0.35)"/>
+          <circle cx="39" cy="20" r="4" fill="rgba(255,255,255,0.35)"/>
+          <circle cx="25" cy="20" r="2" fill="white"/>
+          <circle cx="39" cy="20" r="2" fill="white"/>
+          <path d="M25 28 Q32 33 39 28" stroke="rgba(255,255,255,0.7)" stroke-width="2" stroke-linecap="round" fill="none"/>
+        </svg>
+      </div>
+      <div class="sv-header-info">
+        <h4>SV Assistant</h4>
+        <span class="sv-status-dot">Online — here to help</span>
+      </div>
+    </div>
+
+    <!-- Quick topics -->
+    <div id="sv-topics">
+      <p>Quick Topics</p>
+      <div id="sv-topics-grid">
+        <button class="sv-topic-btn" onclick="svAsk('How do I raise a complaint?')">🚨 Raise Complaint</button>
+        <button class="sv-topic-btn" onclick="svAsk('How do I track my complaint?')">🔍 Track Status</button>
+        <button class="sv-topic-btn" onclick="svAsk('What is the GPS image requirement?')">📍 GPS Image</button>
+        <button class="sv-topic-btn" onclick="svAsk('How do I give feedback?')">💬 Feedback</button>
+        <button class="sv-topic-btn" onclick="svAsk('What is the Suggestion Board?')">💡 Ideas Board</button>
+        <button class="sv-topic-btn" onclick="svAsk('How do I register an account?')">👤 Account</button>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div id="sv-messages">
+      <div class="sv-msg bot">
+        <div class="sv-msg-avatar">
+          <svg width="18" height="18" viewBox="0 0 64 64" fill="none"><rect x="18" y="10" width="28" height="22" rx="7" fill="white"/><rect x="13" y="16" width="5" height="8" rx="2.5" fill="white"/><rect x="46" y="16" width="5" height="8" rx="2.5" fill="white"/><circle cx="25" cy="20" r="3" fill="#088395"/><circle cx="39" cy="20" r="3" fill="#088395"/><circle cx="25" cy="20" r="1.5" fill="white"/><circle cx="39" cy="20" r="1.5" fill="white"/><path d="M25 28 Q32 33 39 28" stroke="#088395" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+        </div>
+        <div class="sv-msg-bubble">
+          👋 Hi! I'm the <strong>SV Assistant</strong>. I can help you with complaints, tracking, feedback, suggestions, and account questions.<br><br>
+          What would you like help with?
+          <div class="sv-chips">
+            <span class="sv-chip" onclick="svAsk('How do I raise a complaint?')">Raise a complaint</span>
+            <span class="sv-chip" onclick="svAsk('I lost my Ticket ID')">Lost Ticket ID</span>
+            <span class="sv-chip" onclick="svAsk('Why was my image rejected?')">Image rejected?</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Typing indicator -->
+    <div id="sv-typing">
+      <div class="sv-msg-avatar" style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#088395,#0a4d68);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <svg width="18" height="18" viewBox="0 0 64 64" fill="none"><rect x="18" y="10" width="28" height="22" rx="7" fill="white"/><rect x="13" y="16" width="5" height="8" rx="2.5" fill="white"/><rect x="46" y="16" width="5" height="8" rx="2.5" fill="white"/><circle cx="25" cy="20" r="3" fill="#088395"/><circle cx="39" cy="20" r="3" fill="#088395"/><circle cx="25" cy="20" r="1.5" fill="white"/><circle cx="39" cy="20" r="1.5" fill="white"/><path d="M25 28 Q32 33 39 28" stroke="#088395" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+      </div>
+      <div class="sv-typing-bubble">
+        <div class="sv-typing-dot"></div>
+        <div class="sv-typing-dot"></div>
+        <div class="sv-typing-dot"></div>
+      </div>
+    </div>
+
+    <!-- Input bar -->
+    <div id="sv-input-bar">
+      <input id="sv-input" type="text" placeholder="Ask me anything…" autocomplete="off"
+             onkeydown="if(event.key==='Enter') svSend()">
+      <button id="sv-send" onclick="svSend()" aria-label="Send">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'chatbot/js/chatbot.js' %}"></script>

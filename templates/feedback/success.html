@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Feedback Submitted{% endblock %}
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card" style="text-align:center;">
+    <div style="font-size:3rem;margin-bottom:1rem;">✅</div>
+    <h2 style="font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;margin-bottom:0.75rem;">Thank You!</h2>
+    <p style="color:var(--muted);margin-bottom:2rem;">Your feedback has been received and will help improve campus life.</p>
+    <div style="display:flex;flex-direction:column;gap:0.75rem;">
+      <a href="{% url 'submit_feedback' %}" class="btn-primary">Submit More Feedback</a>
+      <a href="{% url 'suggestion_board' %}" class="btn-ghost">View Suggestions Board</a>
+      <a href="{% url 'home' %}" class="btn-ghost">Back to Home</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

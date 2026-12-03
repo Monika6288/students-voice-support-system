@@ -1,0 +1,196 @@
+{% extends 'core/base.html' %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <span class="hero-tag">🎓 Student Voice & Support System</span>
+    <h1>Your Campus.<br><em>Your Voice.</em><br>Your Change.</h1>
+    <p>Raise complaints, share feedback, and suggest improvements. We listen, act, and resolve — transparently.</p>
+    <div class="hero-actions">
+      <a href="{% url 'submit_complaint' %}" class="btn-primary">🚨 Raise a Complaint</a>
+      <a href="{% url 'track_complaint' %}" class="btn-ghost">🔍 Track My Complaint</a>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-strip">
+      <div class="stat">
+        <div class="stat-num">{{ stats.total }}</div>
+        <div class="stat-label">Total Submitted</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">{{ stats.resolved }}</div>
+        <div class="stat-label">Resolved</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">{{ stats.in_progress }}</div>
+        <div class="stat-label">In Progress</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">{{ stats.pending }}</div>
+        <div class="stat-label">Pending</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="floating-card card-1">
+      <span class="fc-icon">✅</span>
+      <div>
+        <div class="fc-title">Complaint Resolved</div>
+        <div class="fc-sub">Library AC issue — 2 days</div>
+      </div>
+    </div>
+    <div class="hero-center-card">
+      <div class="hc-header">
+        <span class="hc-dot red"></span>
+        <span class="hc-dot amber"></span>
+        <span class="hc-dot green"></span>
+        <span class="hc-title">Submit Your Complaint</span>
+      </div>
+      <div class="hc-field">📋 Category: <strong>Infrastructure</strong></div>
+      <div class="hc-field">📍 Location: <strong>Block B, Lab 3</strong></div>
+      <div class="hc-field">⚡ Priority: <strong class="text-amber">High</strong></div>
+      <div class="hc-field">🔒 Mode: <strong>Anonymous</strong></div>
+      <div class="hc-btn">Submit Complaint →</div>
+    </div>
+    <div class="floating-card card-2">
+      <span class="fc-icon">💡</span>
+      <div>
+        <div class="fc-title">New Suggestion</div>
+        <div class="fc-sub">24 students upvoted</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section">
+  <div class="section-inner">
+    <div class="section-label">Simple Process</div>
+    <h2 class="section-title">How It Works</h2>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <div class="step-icon">📝</div>
+        <h3>Submit</h3>
+        <p>Fill out a simple form with your complaint, feedback, or suggestion. You can stay anonymous.</p>
+      </div>
+      <div class="step-connector">→</div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <div class="step-icon">🎫</div>
+        <h3>Get Ticket ID</h3>
+        <p>Receive a unique Ticket ID instantly. Use it anytime to track the status of your submission.</p>
+      </div>
+      <div class="step-connector">→</div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <div class="step-icon">⚙️</div>
+        <h3>Review & Action</h3>
+        <p>Our team reviews your complaint and assigns it to the right department for resolution.</p>
+      </div>
+      <div class="step-connector">→</div>
+      <div class="step-card">
+        <div class="step-num">04</div>
+        <div class="step-icon">✅</div>
+        <h3>Resolved</h3>
+        <p>Get notified when your issue is resolved. View admin responses and resolution notes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-section">
+  <div class="section-inner">
+    <div class="section-label">What You Can Do</div>
+    <h2 class="section-title">Everything You Need to<br>Be Heard</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <span class="feature-icon">🚨</span>
+        <h3>Raise Complaints</h3>
+        <p>Submit complaints across 10+ categories including Academic, Hostel, Infrastructure, and more.</p>
+        <a href="{% url 'submit_complaint' %}" class="feature-link">Raise Now →</a>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">🔍</span>
+        <h3>Track Progress</h3>
+        <p>Use your unique Ticket ID to track real-time status from Pending → Reviewing → Resolved.</p>
+        <a href="{% url 'track_complaint' %}" class="feature-link">Track →</a>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">💬</span>
+        <h3>Give Feedback</h3>
+        <p>Rate and review campus services, academics, facilities, and events. Your ratings matter.</p>
+        <a href="{% url 'submit_feedback' %}" class="feature-link">Feedback →</a>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">💡</span>
+        <h3>Suggest Ideas</h3>
+        <p>Post improvement ideas to the public board. Let peers upvote the best suggestions.</p>
+        <a href="{% url 'suggestion_board' %}" class="feature-link">View Board →</a>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">🔒</span>
+        <h3>Stay Anonymous</h3>
+        <p>Submit complaints or feedback anonymously. Your identity stays protected when you need it.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">📊</span>
+        <h3>Live Dashboard</h3>
+        <p>Admins get a full analytics dashboard. Students see all their submissions in one place.</p>
+        <a href="{% url 'dashboard' %}" class="feature-link">Dashboard →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TOP SUGGESTIONS -->
+{% if top_suggestions %}
+<section class="suggestions-preview">
+  <div class="section-inner">
+    <div class="sp-header">
+      <div>
+        <div class="section-label">Community Ideas</div>
+        <h2 class="section-title">Top Suggestions</h2>
+      </div>
+      <a href="{% url 'suggestion_board' %}" class="btn-ghost">View All →</a>
+    </div>
+    <div class="suggestions-grid">
+      {% for s in top_suggestions %}
+      <div class="suggestion-card">
+        <div class="s-meta">
+          <span class="s-category">{{ s.category|default:"General" }}</span>
+          {% if s.is_implemented %}<span class="s-implemented">✅ Implemented</span>{% endif %}
+        </div>
+        <h4>{{ s.title }}</h4>
+        <p>{{ s.description|truncatewords:20 }}</p>
+        <div class="s-footer">
+          <span class="s-votes">▲ {{ s.upvote_count }} votes</span>
+          <span class="s-date">{{ s.created_at|date:"M d" }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-inner">
+    <h2>Ready to Make Your Voice Heard?</h2>
+    <p>Join thousands of students who are shaping a better campus experience.</p>
+    <div class="cta-actions">
+      {% if not user.is_authenticated %}
+        <a href="{% url 'register' %}" class="btn-primary">Create Account</a>
+        <a href="{% url 'submit_complaint' %}" class="btn-white-ghost">Submit Anonymously</a>
+      {% else %}
+        <a href="{% url 'submit_complaint' %}" class="btn-primary">Raise a Complaint</a>
+        <a href="{% url 'dashboard' %}" class="btn-white-ghost">My Dashboard</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

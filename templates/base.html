@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}StudentVoice{% endblock %} — Your Campus, Your Voice</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- ── Animated background — matches login page ── -->
+<div class="page-bg">
+  <div class="bg-dots"></div>
+  <div class="bg-blob bg-blob-1"></div>
+  <div class="bg-blob bg-blob-2"></div>
+  <div class="bg-blob bg-blob-3"></div>
+  <div class="bg-blob bg-blob-4"></div>
+  <div class="bg-blob bg-blob-5"></div>
+  <div class="bg-ring-1"></div>
+  <div class="bg-ring-2"></div>
+  <div class="bg-ring-3"></div>
+</div>
+
+<nav class="navbar">
+  <a href="{% url 'home' %}" class="nav-logo">Students <span>Voice</span> and <span>Support </span>System</a>
+  <ul class="nav-links">
+    <li><a href="{% url 'home' %}">Home</a></li>
+    <li><a href="{% url 'submit_complaint' %}">Raise Complaint</a></li>
+    <li><a href="{% url 'track_complaint' %}">Track</a></li>
+    <li><a href="{% url 'submit_feedback' %}">Feedback</a></li>
+    <li><a href="{% url 'suggestion_board' %}">Ideas Board</a></li>
+  </ul>
+  <div class="nav-auth">
+    {% if user.is_authenticated %}
+      <a href="{% url 'dashboard' %}" class="btn-nav-ghost">Dashboard</a>
+      <a href="{% url 'logout' %}" class="btn-nav-solid">Logout</a>
+    {% else %}
+      <a href="{% url 'login' %}" class="btn-nav-ghost">Login</a>
+      <a href="{% url 'register' %}" class="btn-nav-solid">Register</a>
+    {% endif %}
+  </div>
+  <button class="hamburger" onclick="toggleMenu()" aria-label="Menu">☰</button>
+</nav>
+
+<div class="messages-container">
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">
+      {{ message|safe }}
+      <button onclick="this.parentElement.remove()">×</button>
+    </div>
+  {% endfor %}
+</div>
+
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="footer-logo">Student<span>Voice</span></div>
+      <p>Empowering students to shape their campus experience.</p>
+    </div>
+    <div class="footer-links">
+      <h4>Quick Links</h4>
+      <a href="{% url 'submit_complaint' %}">Raise Complaint</a>
+      <a href="{% url 'track_complaint' %}">Track Complaint</a>
+      <a href="{% url 'submit_feedback' %}">Give Feedback</a>
+      <a href="{% url 'suggestion_board' %}">Suggestion Board</a>
+    </div>
+    <div class="footer-links">
+      <h4>Account</h4>
+      {% if user.is_authenticated %}
+        <a href="{% url 'dashboard' %}">My Dashboard</a>
+        <a href="{% url 'my_complaints' %}">My Complaints</a>
+      {% else %}
+        <a href="{% url 'login' %}">Login</a>
+        <a href="{% url 'register' %}">Register</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 StudentVoice System. All rights reserved.</p>
+  </div>
+</footer>
+
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+{% block extra_scripts %}{% endblock %}
+
+{% include 'chatbot/chatbot.html' %}
+</body>
+</html>

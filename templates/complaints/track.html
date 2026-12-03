@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Track Complaint{% endblock %}
+
+{% block content %}
+<div class="track-page">
+  <div class="track-inner">
+    <div class="section-label">Complaint Tracker</div>
+    <h1>Track Your Complaint</h1>
+    <p>Enter your Ticket ID to check the current status of your complaint.</p>
+
+    <form method="POST" class="track-form">
+      {% csrf_token %}
+      <div class="track-input-row">
+        {{ form.ticket_id }}
+        <button type="submit" class="btn-primary">Track →</button>
+      </div>
+    </form>
+
+    {% if error %}
+    <div class="track-error">❌ {{ error }}</div>
+    {% endif %}
+
+    {% if complaint %}
+    <div class="track-result">
+      <div class="tr-header">
+        <div>
+          <div class="tr-ticket">{{ complaint.ticket_id }}</div>
+          <div class="tr-title">{{ complaint.title }}</div>
+        </div>
+        <span class="status-badge status-{{ complaint.status }}">{{ complaint.get_status_display }}</span>
+      </div>
+
+      <div class="tr-progress">
+        <div class="tp-item {% if complaint.status in 'pending reviewing in_progress resolved' %}done{% endif %}">
+          <div class="tp-circle">✓</div><span>Submitted</span>
+        </div>
+        <div class="tp-line {% if complaint.status in 'reviewing in_progress resolved' %}done{% endif %}"></div>
+        <div class="tp-item {% if complaint.status in 'reviewing in_progress resolved' %}done{% endif %}">
+          <div class="tp-circle">✓</div><span>Reviewing</span>
+        </div>
+        <div class="tp-line {% if complaint.status in 'in_progress resolved' %}done{% endif %}"></div>
+        <div class="tp-item {% if complaint.status in 'in_progress resolved' %}done{% endif %}">
+          <div class="tp-circle">✓</div><span>In Progress</span>
+        </div>
+        <div class="tp-line {% if complaint.status == 'resolved' %}done{% endif %}"></div>
+        <div class="tp-item {% if complaint.status == 'resolved' %}done{% endif %}">
+          <div class="tp-circle">✓</div><span>Resolved</span>
+        </div>
+      </div>
+
+      <div class="tr-details">
+        <div class="tr-detail-item"><span>Category</span><strong>{{ complaint.get_category_display }}</strong></div>
+        <div class="tr-detail-item"><span>Priority</span><strong>{{ complaint.get_priority_display }}</strong></div>
+        <div class="tr-detail-item"><span>Submitted</span><strong>{{ complaint.created_at|date:"M d, Y" }}</strong></div>
+        <div class="tr-detail-item"><span>Last Updated</span><strong>{{ complaint.updated_at|date:"M d, Y" }}</strong></div>
+      </div>
+
+      {% if complaint.admin_response %}
+      <div class="tr-response">
+        <h4>💼 Official Response</h4>
+        <p>{{ complaint.admin_response }}</p>
+      </div>
+      {% endif %}
+
+      <a href="{% url 'complaint_detail' complaint.ticket_id %}" class="btn-primary" style="margin-top:1rem;display:inline-block">
+        View Full Details →
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

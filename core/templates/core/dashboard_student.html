@@ -1,0 +1,79 @@
+{% extends 'core/base.html' %}
+{% block title %}My Dashboard{% endblock %}
+
+{% block content %}
+<div class="student-dash">
+  <div class="dash-header">
+    <h1>👋 Welcome, {{ user.first_name|default:user.username }}!</h1>
+    <p>Track your complaints and feedback from your personal dashboard.</p>
+    <div class="dash-quick-actions">
+      <a href="{% url 'submit_complaint' %}" class="btn-primary">🚨 New Complaint</a>
+      <a href="{% url 'all_complaints' %}" class="btn-ghost">📋 All Complaints</a>
+      <a href="{% url 'submit_feedback' %}" class="btn-ghost">💬 Give Feedback</a>
+      <a href="{% url 'submit_suggestion' %}" class="btn-ghost">💡 Suggest</a>
+    </div>
+  </div>
+
+  <!-- My Complaints -->
+  <div class="dash-card">
+    <div class="dash-card-header">
+      <h2>🎫 My Complaints ({{ complaints.count }})</h2>
+      <a href="{% url 'submit_complaint' %}" class="btn-ghost btn-sm">+ New</a>
+    </div>
+    {% if complaints %}
+    <div class="my-complaints-list">
+      {% for c in complaints %}
+      <a href="{% url 'complaint_detail' c.ticket_id %}" class="mc-row">
+        <div class="mc-left">
+          <span class="mc-ticket">{{ c.ticket_id }}</span>
+          <div>
+            <div class="mc-title">{{ c.title }}</div>
+            <div class="mc-meta">{{ c.get_category_display }} · {{ c.created_at|date:"M d, Y" }}</div>
+          </div>
+        </div>
+        <div class="mc-right">
+          <span class="status-badge status-{{ c.status }}">{{ c.get_status_display }}</span>
+          {% if c.admin_response %}<span class="has-response">💼 Response</span>{% endif %}
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <span>🎫</span>
+      <p>No complaints submitted yet.</p>
+      <a href="{% url 'submit_complaint' %}" class="btn-primary">Raise Your First Complaint</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- My Feedback -->
+  <div class="dash-card">
+    <div class="dash-card-header">
+      <h2>💬 My Feedback ({{ feedbacks.count }})</h2>
+    </div>
+    {% if feedbacks %}
+    <div class="feedback-list">
+      {% for fb in feedbacks %}
+      <div class="fb-row">
+        <div class="fb-info">
+          <span class="fb-type">{{ fb.get_feedback_type_display }}</span>
+          <strong>{{ fb.subject }}</strong>
+        </div>
+        <div class="fb-right">
+          {% if fb.rating %}<div class="fb-stars">{{ fb.stars }}</div>{% endif %}
+          <span class="status-badge status-{{ fb.status }}">{{ fb.get_status_display }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <span>💬</span>
+      <p>No feedback submitted yet.</p>
+      <a href="{% url 'submit_feedback' %}" class="btn-primary">Give Feedback</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

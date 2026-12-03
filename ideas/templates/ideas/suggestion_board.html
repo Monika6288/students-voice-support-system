@@ -1,0 +1,72 @@
+{% extends 'core/base.html' %}
+{% block title %}Suggestion Board{% endblock %}
+
+{% block content %}
+<div class="board-page">
+  <div class="board-header">
+    <div class="section-inner">
+      <div class="section-label">Community Ideas</div>
+      <h1>Suggestion Board</h1>
+      <p>Upvote ideas you love. The most supported ones reach college management.</p>
+      <a href="{% url 'submit_suggestion' %}" class="btn-primary">+ Submit Suggestion</a>
+    </div>
+  </div>
+
+  <div class="section-inner">
+    <div class="board-grid">
+      {% for s in suggestions %}
+      <div class="board-card {% if s.is_implemented %}implemented{% endif %}">
+        <div class="bc-votes">
+          <button class="vote-btn {% if user in s.upvotes.all %}voted{% endif %}"
+                  onclick="upvoteSuggestion({{ s.pk }}, this)"
+                  {% if not user.is_authenticated %}title="Login to vote"{% endif %}>
+            ▲
+          </button>
+          <span class="vote-count" id="vote-{{ s.pk }}">{{ s.upvote_count }}</span>
+        </div>
+        <div class="bc-content">
+          <div class="bc-meta">
+            {% if s.category %}<span class="bc-tag">{{ s.category }}</span>{% endif %}
+            {% if s.is_implemented %}<span class="bc-implemented">✅ Implemented</span>{% endif %}
+          </div>
+          <h3>{{ s.title }}</h3>
+          <p>{{ s.description|truncatewords:30 }}</p>
+          <div class="bc-footer">
+            <span>{% if s.is_anonymous %}Anonymous{% else %}{{ s.student.get_full_name|default:s.student.username|default:"Student" }}{% endif %}</span>
+            <span>{{ s.created_at|date:"M d, Y" }}</span>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="empty-board">
+        <span>💡</span>
+        <h3>No suggestions yet</h3>
+        <p>Be the first to suggest an improvement!</p>
+        <a href="{% url 'submit_suggestion' %}" class="btn-primary">Submit First Suggestion</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function upvoteSuggestion(pk, btn) {
+  {% if not user.is_authenticated %}
+    window.location.href = '/accounts/login/';
+    return;
+  {% endif %}
+  const res = await fetch(`/ideas/${pk}/upvote/`, {
+    method: 'POST',
+    headers: {'X-CSRFToken': getCookie('csrftoken'), 'X-Requested-With': 'XMLHttpRequest'}
+  });
+  const data = await res.json();
+  document.getElementById(`vote-${pk}`).textContent = data.count;
+  btn.classList.toggle('voted', data.upvoted);
+}
+function getCookie(name) {
+  return document.cookie.split('; ').find(r => r.startsWith(name + '='))?.split('=')[1];
+}
+</script>
+{% endblock %}

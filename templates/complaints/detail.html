@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% block title %}{{ complaint.ticket_id }}{% endblock %}
+
+{% block content %}
+<div class="detail-page">
+  <div class="detail-header">
+    <div class="detail-meta">
+      <span class="ticket-badge">🎫 {{ complaint.ticket_id }}</span>
+      <span class="status-badge status-{{ complaint.status }}">{{ complaint.get_status_display }}</span>
+      <span class="priority-badge priority-{{ complaint.priority }}">{{ complaint.get_priority_display }}</span>
+    </div>
+    <h1>{{ complaint.title }}</h1>
+    <div class="detail-info">
+      <span>📂 {{ complaint.get_category_display }}</span>
+      {% if complaint.location %}<span>📍 {{ complaint.location }}</span>{% endif %}
+      <span>🕐 {{ complaint.created_at|date:"M d, Y" }}</span>
+      {% if not complaint.is_anonymous and complaint.student %}
+        <span>👤 {{ complaint.student.get_full_name|default:complaint.student.username }}</span>
+      {% else %}
+        <span>🔒 Anonymous</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="progress-track">
+    <div class="prog-item {% if complaint.status in 'pending reviewing in_progress resolved closed' %}active{% endif %}">
+      <div class="prog-dot"></div><span>Submitted</span>
+    </div>
+    <div class="prog-line"></div>
+    <div class="prog-item {% if complaint.status in 'reviewing in_progress resolved closed' %}active{% endif %}">
+      <div class="prog-dot"></div><span>Reviewing</span>
+    </div>
+    <div class="prog-line"></div>
+    <div class="prog-item {% if complaint.status in 'in_progress resolved closed' %}active{% endif %}">
+      <div class="prog-dot"></div><span>In Progress</span>
+    </div>
+    <div class="prog-line"></div>
+    <div class="prog-item {% if complaint.status == 'resolved' %}active{% endif %}">
+      <div class="prog-dot"></div><span>Resolved</span>
+    </div>
+  </div>
+
+  <div class="detail-body">
+    <div class="detail-main">
+      <!-- Description -->
+      <div class="detail-card">
+        <h3>📄 Description</h3>
+        <p>{{ complaint.description|linebreaks }}</p>
+        {% if complaint.attachment %}
+          <div class="attachment-link">
+            <a href="{{ complaint.attachment.url }}" target="_blank">📎 View Attachment</a>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Admin Response -->
+      {% if complaint.admin_response %}
+      <div class="detail-card admin-response-card">
+        <h3>💼 Official Response</h3>
+        <p>{{ complaint.admin_response|linebreaks }}</p>
+        {% if complaint.resolved_at %}
+          <span class="resolved-on">Resolved on {{ complaint.resolved_at|date:"M d, Y" }}</span>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <!-- Comments -->
+      <div class="detail-card">
+        <h3>💬 Comments ({{ complaint.comments.count }})</h3>
+        {% for comment in complaint.comments.all %}
+        <div class="comment {% if comment.is_admin_reply %}comment-admin{% endif %}">
+          <div class="comment-header">
+            <strong>{% if comment.is_admin_reply %}🛡️ Admin{% else %}{{ comment.author.get_full_name|default:comment.author.username }}{% endif %}</strong>
+            <span>{{ comment.created_at|date:"M d, Y H:i" }}</span>
+          </div>
+          <p>{{ comment.message }}</p>
+        </div>
+        {% empty %}
+          <p class="empty-msg">No comments yet.</p>
+        {% endfor %}
+
+        {% if user.is_authenticated %}
+        <form method="POST" class="comment-form">
+          {% csrf_token %}
+          {{ comment_form.message }}
+          <button type="submit" class="btn-comment">Post Comment</button>
+        </form>
+        {% else %}
+          <p class="login-prompt"><a href="{% url 'login' %}">Login</a> to add a comment.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="detail-sidebar">
+      <!-- Upvote -->
+      <div class="detail-card text-center">
+        <button class="upvote-btn {% if user in complaint.upvotes.all %}upvoted{% endif %}"
+                onclick="upvoteComplaint({{ complaint.pk }}, '{{ complaint.ticket_id }}')"
+                {% if not user.is_authenticated %}disabled{% endif %}>
+          ▲
+        </button>
+        <div class="upvote-count" id="upvote-count-{{ complaint.pk }}">{{ complaint.upvote_count }}</div>
+        <div class="upvote-label">Students Support This</div>
+      </div>
+
+      <!-- Admin Update Panel -->
+      {% if user.is_staff %}
+      <div class="detail-card admin-panel">
+        <h4>🛡️ Admin Panel</h4>
+        <form method="POST" action="{% url 'update_complaint_status' complaint.pk %}">
+          {% csrf_token %}
+          <div class="form-group">
+            <label>Update Status</label>
+            <select name="status" class="form-input">
+              <option value="pending" {% if complaint.status == 'pending' %}selected{% endif %}>Pending</option>
+              <option value="reviewing" {% if complaint.status == 'reviewing' %}selected{% endif %}>Reviewing</option>
+              <option value="in_progress" {% if complaint.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+              <option value="resolved" {% if complaint.status == 'resolved' %}selected{% endif %}>Resolved</option>
+              <option value="closed" {% if complaint.status == 'closed' %}selected{% endif %}>Closed</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Official Response</label>
+            <textarea name="admin_response" class="form-input" rows="3" placeholder="Add official response...">{{ complaint.admin_response }}</textarea>
+          </div>
+          <button type="submit" class="btn-primary" style="width:100%">Update →</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function upvoteComplaint(pk, ticketId) {
+  const res = await fetch(`/complaints/${pk}/upvote/`, {
+    method: 'POST',
+    headers: {'X-CSRFToken': getCookie('csrftoken'), 'X-Requested-With': 'XMLHttpRequest'}
+  });
+  const data = await res.json();
+  document.getElementById(`upvote-count-${pk}`).textContent = data.count;
+  const btn = document.querySelector('.upvote-btn');
+  btn.classList.toggle('upvoted', data.upvoted);
+}
+function getCookie(name) {
+  return document.cookie.split('; ').find(r => r.startsWith(name + '='))?.split('=')[1];
+}
+</script>
+{% endblock %}

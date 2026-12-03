@@ -1,0 +1,518 @@
+{% extends 'base.html' %}
+{% block title %}Raise Complaint{% endblock %}
+
+{% block extra_scripts %}
+<style>
+  /* ── Disabled submit button ── */
+  .btn-submit:disabled,
+  .btn-submit[disabled] {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+    filter: grayscale(30%);
+  }
+
+  /* ── File chosen badge ── */
+  .file-chosen-badge {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    padding: 6px 12px;
+    background: #e8faf3;
+    border: 1.5px solid #27ae60;
+    border-radius: 8px;
+    color: #1e8449;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .file-chosen-badge.show { display: flex; }
+  .file-chosen-badge .fc-name {
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .req { color: #e74c3c; margin-left: 2px; }
+
+  .attach-required-hint {
+    display: none;
+    color: #e74c3c;
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-top: 5px;
+  }
+  .attach-required-hint.show { display: block; }
+
+  /* ── GPS Warning Popup Modal ── */
+  #gpsModal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(3px);
+    align-items: center;
+    justify-content: center;
+    animation: svFadeIn 0.2s ease;
+  }
+  #gpsModal.show { display: flex; }
+
+  @keyframes svFadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  .gps-modal-box {
+    background: #fff;
+    border-radius: 18px;
+    padding: 36px 32px 28px;
+    max-width: 420px;
+    width: 90%;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.22);
+    text-align: center;
+    animation: svSlideUp 0.28s cubic-bezier(0.34,1.56,0.64,1);
+    position: relative;
+  }
+
+  @keyframes svSlideUp {
+    from { transform: translateY(40px) scale(0.95); opacity: 0; }
+    to   { transform: translateY(0)    scale(1);    opacity: 1; }
+  }
+
+  .gps-modal-icon {
+    font-size: 56px;
+    line-height: 1;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .gps-modal-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1a3a4a;
+    margin: 0 0 10px;
+  }
+
+  .gps-modal-body {
+    font-size: 14.5px;
+    color: #4a6572;
+    line-height: 1.65;
+    margin: 0 0 10px;
+  }
+
+  .gps-modal-steps {
+    background: #f0fbfd;
+    border: 1px solid #c8eef3;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin: 14px 0 22px;
+    text-align: left;
+    font-size: 13px;
+    color: #2c5f6e;
+    line-height: 1.8;
+  }
+
+  .gps-modal-steps strong {
+    display: block;
+    margin-bottom: 4px;
+    color: #088395;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .gps-modal-ok {
+    background: linear-gradient(135deg, #088395, #0a4d68);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 13px 48px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 0 6px 20px rgba(8,131,149,0.35);
+  }
+  .gps-modal-ok:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(8,131,149,0.45);
+  }
+  .gps-modal-ok:active { transform: translateY(0); }
+</style>
+
+<!-- ── GPS Warning Popup ── -->
+<div id="gpsModal" role="dialog" aria-modal="true" aria-labelledby="gpsModalTitle">
+  <div class="gps-modal-box">
+    <span class="gps-modal-icon" id="gpsModalIcon">📍</span>
+    <h2 class="gps-modal-title" id="gpsModalTitle">GPS Location Required</h2>
+    <p class="gps-modal-body" id="gpsModalBody">
+      No GPS location data was found in this file.
+      Please enable <strong>Location / GPS</strong> on your device before taking the photo or video.
+    </p>
+    <div class="gps-modal-steps" id="gpsModalSteps">
+      <strong>📲 How to fix this:</strong><br><br>
+      <b>For photos:</b><br>
+      1. Open your phone <b>Settings → Camera → Location</b> and turn it ON<br>
+      2. Re-take the photo at the issue location<br>
+      3. Upload the new photo here<br><br>
+      <b>For videos:</b><br>
+      1. Allow location access when prompted<br>
+      2. Your current GPS position will be verified
+    </div>
+    <div style="display:flex; justify-content:center; margin-top:1.2rem;">
+      <button class="gps-modal-ok" id="gpsModalOk" onclick="cancelGps()" style="background:linear-gradient(135deg,#088395,#05bfdb); min-width:200px;">
+        OK, Got It
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── GPS Modal helpers ── */
+function showGpsModal(title, body, steps) {
+  if (title) document.getElementById('gpsModalTitle').textContent = title;
+  if (body)  document.getElementById('gpsModalBody').innerHTML   = body;
+  if (steps) document.getElementById('gpsModalSteps').innerHTML  = steps;
+  var m = document.getElementById('gpsModal');
+  m.classList.add('show');
+  document.getElementById('gpsModalOk').focus();
+}
+function closeGpsModal() {
+  document.getElementById('gpsModal').classList.remove('show');
+}
+function cancelGps() {
+  closeGpsModal();
+}
+/* Close on backdrop click or Escape */
+document.getElementById('gpsModal').addEventListener('click', function(e) {
+  if (e.target === this) cancelGps();
+});
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') cancelGps();
+});
+
+/* ── Main form logic ── */
+(function () {
+  document.addEventListener('DOMContentLoaded', function () {
+    var fileInput = document.getElementById('id_attachment');
+    var submitBtn = document.getElementById('submitBtn');
+    var badge     = document.getElementById('fileChosenBadge');
+    var badgeName = document.getElementById('fileChosenName');
+    var gpsHint   = document.getElementById('gps-hint');
+    var reqHint   = document.getElementById('attachReqHint');
+
+    /* ── Show popup if server returned GPS error on page load ── */
+    {% if form.attachment.errors %}
+      var errText = "{{ form.attachment.errors|first|escapejs }}";
+      var gpsKeywords = ['gps','location','coordinates','enable'];
+      var isGpsError = gpsKeywords.some(function(k){
+        return errText.toLowerCase().indexOf(k) !== -1;
+      });
+      if (isGpsError) {
+        showGpsModal(
+          'GPS Location Required',
+          errText,
+          '<strong>📲 How to fix:</strong><br><br>Enable Location in your camera settings, re-take the photo, and upload again.'
+        );
+      }
+    {% endif %}
+
+    checkFile();
+    fileInput.addEventListener('change', handleFileChange);
+
+    function handleFileChange() {
+      if (!fileInput.files || fileInput.files.length === 0) {
+        resetState(); return;
+      }
+      var file = fileInput.files[0];
+      var isImage = file.type.startsWith('image/');
+      var isVideo = file.type.startsWith('video/');
+
+      if (!isImage && !isVideo) {
+        resetState();
+        reqHint.classList.add('show');
+        reqHint.textContent = 'Only image or video files are allowed.';
+        return;
+      }
+
+      badgeName.textContent = file.name;
+      badge.classList.add('show');
+      reqHint.classList.remove('show');
+
+      if (isImage) {
+        gpsHint.style.display = 'block';
+        submitBtn.disabled = true;
+        submitBtn.title = 'Checking GPS data...';
+        readExifGps(file, function(hasGps) {
+          if (hasGps) {
+            submitBtn.disabled = false;
+            submitBtn.title = '';
+          } else {
+            rejectFile();
+            showGpsModal(
+              '📍 No GPS Data Found',
+              'This photo does <strong>not have GPS location data</strong> embedded in it.',
+              '<strong>📲 How to fix:</strong><br><br>' +
+              '1. Go to <b>Settings → Camera → Location</b> and turn it <b>ON</b><br>' +
+              '2. Re-take the photo at the location of the issue<br>' +
+              '3. Upload the new photo here'
+            );
+          }
+        });
+
+      } else {
+        /* ── Video: verify user's current GPS via browser Geolocation ── */
+        gpsHint.style.display = 'none';
+        submitBtn.disabled = true;
+        submitBtn.title = 'Verifying your location...';
+        checkBrowserGps(function(allowed) {
+          if (allowed) {
+            submitBtn.disabled = false;
+            submitBtn.title = '';
+          } else {
+            rejectFile();
+            showGpsModal(
+              '📍 Location Access Denied',
+              'We need to verify your <strong>GPS location</strong> when uploading a video.',
+              '<strong>📲 How to fix:</strong><br><br>' +
+              '1. Click the 🔒 lock icon in your browser address bar<br>' +
+              '2. Set <b>Location</b> to <b>Allow</b><br>' +
+              '3. Re-select your video'
+            );
+          }
+        });
+      }
+    }
+
+    /**
+     * Client-side GPS overlay pre-check using Canvas pixel analysis.
+     * Scans all 4 corners of the image (GPS overlay can appear anywhere
+     * depending on orientation — horizontal, vertical, rotated).
+     * Looks for a dark box with white text in ANY corner.
+     * Server-side OCR does the real keyword confirmation.
+     */
+    function readExifGps(file, callback) {
+      var img = new Image();
+      var url = URL.createObjectURL(file);
+      img.onload = function() {
+        try {
+          var W = img.width, H = img.height;
+          var canvas = document.createElement('canvas');
+          var scale  = Math.min(1, 600 / Math.max(W, H));
+          canvas.width  = Math.floor(W * scale);
+          canvas.height = Math.floor(H * scale);
+          var ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+
+          var cW = canvas.width, cH = canvas.height;
+          var regionW = Math.floor(cW * 0.55);
+          var regionH = Math.floor(cH * 0.35);
+
+          // Check all 4 corners — overlay can be in any depending on orientation
+          var corners = [
+            ctx.getImageData(cW - regionW, cH - regionH, regionW, regionH).data, // bottom-right
+            ctx.getImageData(0,            cH - regionH, regionW, regionH).data, // bottom-left
+            ctx.getImageData(cW - regionW, 0,            regionW, regionH).data, // top-right
+            ctx.getImageData(0,            0,            regionW, regionH).data, // top-left
+          ];
+
+          var hasOverlay = corners.some(function(data) {
+            var darkPx = 0, whitePx = 0, total = 0;
+            for (var i = 0; i < data.length; i += 4) {
+              var br = (data[i] + data[i+1] + data[i+2]) / 3;
+              if (br < 80)  darkPx++;
+              if (br > 200) whitePx++;
+              total++;
+            }
+            // Dark overlay background + white text present
+            return (darkPx / total) > 0.18 && (whitePx / total) > 0.01;
+          });
+
+          callback(hasOverlay);
+        } catch(e) {
+          URL.revokeObjectURL(url);
+          callback(true); // on error let server OCR decide
+        }
+      };
+      img.onerror = function() { URL.revokeObjectURL(url); callback(true); };
+      img.src = url;
+    }
+
+    /**
+     * For videos: ask browser Geolocation to confirm the user is physically present.
+     * GPS coords from the browser are NOT stored — just used for presence check.
+     */
+    function checkBrowserGps(callback) {
+      if (!navigator.geolocation) { callback(true); return; } /* not supported = skip */
+      navigator.geolocation.getCurrentPosition(
+        function(pos) { callback(true);  },  /* got location = allowed */
+        function(err) { callback(false); },  /* denied/error = reject  */
+        { timeout: 10000, maximumAge: 60000 }
+      );
+    }
+
+    function rejectFile() {
+      submitBtn.disabled = true;
+      submitBtn.title = 'GPS location required';
+      badge.classList.remove('show');
+      badgeName.textContent = '';
+      fileInput.value = '';
+    }
+
+    function checkFile() {
+      if (fileInput.files && fileInput.files.length > 0) {
+        handleFileChange();
+      } else {
+        resetState();
+      }
+    }
+
+    function resetState() {
+      submitBtn.disabled = true;
+      submitBtn.title = 'Please attach a photo or video first';
+      badge.classList.remove('show');
+      if (gpsHint) gpsHint.style.display = 'none';
+    }
+
+    /* ── Form submit guard ── */
+    document.getElementById('complaintForm').addEventListener('submit', function(e) {
+      if (!fileInput.files || fileInput.files.length === 0) {
+        e.preventDefault();
+        reqHint.classList.add('show');
+        fileInput.focus();
+      }
+    });
+  });
+})();
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="form-page">
+  <div class="form-page-inner">
+    <div class="form-page-header">
+      <div class="section-label">Complaints</div>
+      <h1 class="form-page-title">Raise a Complaint</h1>
+      <p>Submit your complaint below. You'll receive a unique Ticket ID to track its progress.</p>
+    </div>
+
+    <div class="form-card">
+      <form method="POST" enctype="multipart/form-data" id="complaintForm">
+        {% csrf_token %}
+
+        <div class="form-section">
+          <h3 class="form-section-title">📋 Complaint Details</h3>
+
+          <div class="form-group">
+            <label for="{{ form.title.id_for_label }}">Complaint Title <span class="req">*</span></label>
+            {{ form.title }}
+            {% if form.title.errors %}<div class="form-error">{{ form.title.errors }}</div>{% endif %}
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>Category <span class="req">*</span></label>
+              {{ form.category }}
+            </div>
+            <div class="form-group">
+              <label>Priority <span class="req">*</span></label>
+              {{ form.priority }}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Description <span class="req">*</span></label>
+            {{ form.description }}
+            <span class="form-hint">Be specific — include dates, times, names if relevant.</span>
+          </div>
+
+          <div class="form-group">
+            <label>Location (Optional)</label>
+            {{ form.location }}
+          </div>
+
+          <!-- ── Attachment — MANDATORY ── -->
+          <div class="form-group">
+            <label>
+              Photo / Video <span class="req">*</span>
+              <span style="font-weight:400; font-size:12px; color:#666;">(required)</span>
+            </label>
+
+            {{ form.attachment }}
+
+            <div class="file-chosen-badge" id="fileChosenBadge">
+              ✅ <span class="fc-name" id="fileChosenName"></span>
+              <span style="color:#888; font-weight:400;">selected</span>
+            </div>
+
+            <p class="attach-required-hint" id="attachReqHint">
+              ⚠️ A photo or video is required to submit a complaint.
+            </p>
+
+            <!-- Server-side error shown inline too (below popup) -->
+            {% if form.attachment.errors %}
+              <div class="form-error gps-error" style="margin-top:6px;">
+                📍 {{ form.attachment.errors }}
+              </div>
+            {% endif %}
+
+            <span class="form-hint" style="margin-top:6px; display:block;">
+              Attach a <strong>photo or video</strong> of the issue with
+              <strong>GPS / Location enabled</strong> (max <strong>30 MB</strong>).<br>
+              <span id="gps-hint" style="display:none; color:#e67e22; font-weight:600; margin-top:4px;">
+                ⚠️ Your photo must have GPS coordinates in it. Enable Location in Camera settings before shooting.
+              </span>
+            </span>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3 class="form-section-title">🔒 Privacy</h3>
+          <label class="toggle-label">
+            {{ form.is_anonymous }}
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            <div>
+              <strong>Submit Anonymously</strong>
+              <div class="form-hint">Your name won't be shown on this complaint.</div>
+            </div>
+          </label>
+        </div>
+
+        <button type="submit" class="btn-submit" id="submitBtn"
+                disabled title="Please attach a photo or video first">
+          Submit Complaint &rarr;
+        </button>
+        <p style="text-align:center; font-size:12px; color:#999; margin-top:8px;">
+          📎 Choose a photo or video above to enable the submit button
+        </p>
+
+      </form>
+    </div>
+
+    <!-- Info Sidebar -->
+    <div class="form-sidebar">
+      <div class="sidebar-card">
+        <h4>📌 Tips for a Good Complaint</h4>
+        <ul>
+          <li>Be specific and factual</li>
+          <li>Include location &amp; dates</li>
+          <li>Attach a GPS-tagged photo or video</li>
+          <li>Choose the right category</li>
+          <li>Set priority appropriately</li>
+        </ul>
+      </div>
+      <div class="sidebar-card">
+        <h4>⏱ Expected Response Times</h4>
+        <div class="response-time"><span class="rt-urgent">Urgent</span> Within 24 hours</div>
+        <div class="response-time"><span class="rt-high">High</span> 1–3 days</div>
+        <div class="response-time"><span class="rt-medium">Medium</span> 3–7 days</div>
+        <div class="response-time"><span class="rt-low">Low</span> 7–14 days</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
